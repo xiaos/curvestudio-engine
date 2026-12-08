@@ -1,0 +1,68 @@
+{
+  "id": "grid_law_demo",
+  "title": "Grid Law Replaced Moore's Law",
+  "brand": "CURVESTUDIO",
+  "theme": "amber_power",
+  "ticker": "GRID LAW > MOORE'S LAW  •  GPU DEPRECIATION 3-5 YRS  •  HV TRANSFORMER LEAD TIME 120-160 WKS (+60-90%)  •  20-YR NUCLEAR PPA",
+  "cover": {
+    "top_badge": "CURVESTUDIO  •  LIVE ENGINE",
+    "line1": "Chips aren't the bottleneck",
+    "line2": "Grid Law replaced Moore's Law",
+    "sub_pill": "3-5 yr GPU life vs 3-7 yr grid interconnect queue",
+    "hero_cards": [
+      { "tag": "TOP AI GPUs", "big": "3-5 yr", "note": "Fast depreciation", "accent": "crimson" },
+      { "tag": "GRID & POWER", "big": "20 yr", "note": "Hard physical tolls", "accent": "gold" }
+    ]
+  },
+  "scenes": [
+    {
+      "template": "hero_stat",
+      "accent": "gold",
+      "badge": "AI INFRASTRUCTURE  •  PHYSICAL BOTTLENECK",
+      "headline": "Chips aren't the bottleneck anymore",
+      "big_stat": "3 YR vs 7 YR",
+      "sub_headline": "Grid Law just replaced Moore's Law.",
+      "metric_cards": [
+        { "label": "TOP AI GPUs", "value": "3-5 yr life", "note": "Fast depreciation, heavy CapEx", "accent": "crimson" },
+        { "label": "HV TRANSFORMERS", "value": "3-7 yr wait", "note": "Cash can't rush the queue", "accent": "cyan" }
+      ],
+      "bottom_pill": "You can buy GPUs today. You still can't plug them in."
+    },
+    {
+      "template": "diverging_chart",
+      "accent": "gold",
+      "badge": "SUPPLY VS DEMAND  •  DURATION MISMATCH",
+      "headline": "AI power demand vs grid buildout",
+      "sub_headline": "Transformer lead times hit 120-160 weeks (+60-90% cost)",
+      "series_b": { "label": "AI Power Demand (exponential)", "accent": "gold", "values": [18, 28, 44, 66, 86, 98] },
+      "series_a": { "label": "US/EU Grid Capacity (3-7 yr queue)", "accent": "crimson", "values": [24, 26, 28, 31, 34, 38] },
+      "bottom_pill": "GOES steel + refined copper deficit: backlogs out to 2030"
+    },
+    {
+      "template": "insight_callout",
+      "accent": "emerald",
+      "headline": "Where the 20-year cash flows actually sit",
+      "big_metric": "3 YR CAPEX vs 20 YR PPA",
+      "box_title": "3 SHIFTS HYPERSCALERS ARE MAKING RIGHT NOW",
+      "points": [
+        "1. Microsoft signed a 20-yr PPA to restart Three Mile Island",
+        "2. Amazon built AI racks behind-the-meter next to nuclear plants",
+        "3. Grid hardware & baseload power collect 20-yr tolls, not 3-yr burn"
+      ],
+      "bottom_pill": "Rendered locally via CurveStudio export_mp4.py"
+    }
+  ],
+  "timeline": {
+    "fps": 30,
+    "total_duration": 16.0,
+    "cuts": [0.0, 5.2, 10.6],
+    "phrases": [
+      { "text": "Everyone is watching Nvidia GPUs.", "start": 0.1, "end": 2.5 },
+      { "text": "The real AI bottleneck is the power grid.", "start": 2.6, "end": 5.1 },
+      { "text": "Transformers now take 120 to 160 weeks.", "start": 5.3, "end": 7.9 },
+      { "text": "GPUs depreciate in 3 yrs. Grids take 7.", "start": 8.0, "end": 10.5 },
+      { "text": "Microsoft & Amazon are bypassing the grid.", "start": 10.7, "end": 13.3 },
+      { "text": "Pure JSON + Canvas 2D. Zero Sora. Zero CapCut.", "start": 13.4, "end": 15.9 }
+    ]
+  }
+}
