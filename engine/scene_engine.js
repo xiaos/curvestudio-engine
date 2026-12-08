@@ -1,9 +1,10 @@
 /**
- * CurveStudio Universal 30/60fps Broadcast Motion-Graphics Engine (Scene DSL v2.0)
+ * CurveStudio Universal 30/60fps Broadcast Motion-Graphics Engine (Scene DSL v2.2)
  * Shared by:
  *   1. Live interactive Web SaaS preview (<canvas>)
  *   2. Headless Playwright + FFmpeg 1080x1920 30fps MP4 exporter
  *   3. 9:16 Broadcast Cover generator
+ * V2.2 Upgrades: Frame-0 zero-fade instant hook slam + 2.5s pattern-interrupt spotlighting
  */
 (function (global) {
   "use strict";
@@ -377,6 +378,14 @@
     ctx.translate(-W / 2, -H * 0.45);
 
     const acc = getAccent(scene.accent || "gold");
+    // V2.2: Subtle kinetic spotlight behind hero stat from Frame 0 (zero cold dark start)
+    const hookPulse = 0.88 + 0.12 * Math.sin(t * 3.4);
+    const hg = ctx.createRadialGradient(W / 2, 535, 24, W / 2, 535, 360 * hookPulse);
+    hg.addColorStop(0, acc.bg);
+    hg.addColorStop(1, "rgba(4, 7, 17, 0)");
+    ctx.fillStyle = hg;
+    ctx.fillRect(W / 2 - 420, 220, 840, 620);
+
     if (scene.badge) {
       drawPill(ctx, W / 2, 260, scene.badge, {
         fill: acc.bg,
@@ -390,7 +399,7 @@
       drawFitText(ctx, scene.headline, W / 2, 370, 940, 68, 42, "#FFFFFF", { strokeW: 16 });
     }
 
-    // Animated big stat or numeric counter
+    // Animated big stat or numeric counter with Frame-0 instant impact slam (1.12 -> 1.00)
     const targetNum = typeof scene.stat_number === "number" ? scene.stat_number : null;
     let bigText = scene.big_stat || "";
     if (targetNum !== null) {
@@ -400,37 +409,45 @@
       bigText = `${scene.stat_prefix || ""}${formatted}${scene.stat_suffix || ""}`;
     }
     if (bigText) {
-      drawFitText(ctx, bigText, W / 2, 535, 960, 126, 62, acc.stroke, {
+      const slam = lerp(1.12, 1.0, easeOutExpo(invLerp(0.0, 0.28, env.localT)));
+      const breath = 1.0 + 0.018 * Math.sin(t * 2.6);
+      ctx.save();
+      ctx.translate(W / 2, 535);
+      ctx.scale(slam * breath, slam * breath);
+      drawFitText(ctx, bigText, 0, 0, 960, 126, 62, acc.stroke, {
         strokeW: 20,
         glow: acc.glow,
-        glowBlur: 34,
+        glowBlur: 32 + 10 * Math.sin(t * 3.4),
         mono: /^[0-9$¥€%.,+\-\s/A-Za-z]+$/.test(bigText),
       });
+      ctx.restore();
     }
 
     if (scene.sub_headline) {
       drawFitText(ctx, scene.sub_headline, W / 2, 680, 940, 50, 32, acc.soft, { strokeW: 14 });
     }
 
-    // Optional mini telemetry card in mid-frame
+    // V2.2: Metric cards visible immediately at Frame 0 (0.86 -> 1.0 snap) + 2.5s alternating spotlight
     if (scene.metric_cards && scene.metric_cards.length) {
       const cards = scene.metric_cards.slice(0, 2);
       const cw = cards.length === 1 ? 840 : 420;
+      const activeIdx = cards.length > 1 ? Math.floor(env.localT / 2.5) % cards.length : 0;
       cards.forEach((mc, i) => {
         const cx = cards.length === 1 ? W / 2 : i === 0 ? W / 2 - 225 : W / 2 + 225;
-        const cp = easeOutBack(invLerp(0.25 + i * 0.22, 0.72 + i * 0.22, env.localT));
-        if (cp <= 0.05) return;
+        const enter = lerp(0.86, 1.0, easeOutExpo(invLerp(0.0 + i * 0.08, 0.26 + i * 0.08, env.localT)));
+        const isHot = cards.length > 1 && env.localT > 0.6 && i === activeIdx;
+        const spotScale = isHot ? 1.035 : (cards.length > 1 && env.localT > 0.6 ? 0.975 : 1.0);
         const mAcc = getAccent(mc.accent || (i === 0 ? "crimson" : "emerald"));
         ctx.save();
         ctx.translate(cx, 895);
-        ctx.scale(clamp(cp, 0.5, 1.03), clamp(cp, 0.5, 1.03));
+        ctx.scale(enter * spotScale, enter * spotScale);
         rr(ctx, -cw / 2, -96, cw, 192, 26);
         ctx.fillStyle = mAcc.bg;
         ctx.fill();
-        ctx.lineWidth = 3;
+        ctx.lineWidth = isHot ? 4.5 : 2.8;
         ctx.strokeStyle = mAcc.stroke;
         ctx.shadowColor = mAcc.glow;
-        ctx.shadowBlur = 18;
+        ctx.shadowBlur = isHot ? 32 : 14;
         ctx.stroke();
         ctx.shadowBlur = 0;
         ctx.textAlign = "center";
@@ -453,6 +470,7 @@
         fill: "rgba(12, 18, 34, 0.94)",
         stroke: acc.stroke,
         color: acc.stroke,
+        glow: acc.glow,
         h: 58,
         baseSize: 28,
       });

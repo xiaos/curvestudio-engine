@@ -6,6 +6,12 @@ Zero Sora text melting. Zero CapCut dragging. Zero paid video APIs. Built in Sin
 
 **[Try the Live Interactive Browser Playground ->](https://xiaos.github.io/curvestudio-engine/)**
 
+<p align="center">
+  <a href="https://xiaos.github.io/curvestudio-engine/">
+    <img src="./assets/demo_preview.gif" alt="CurveStudio Engine 1080x1920 JSON to Canvas 2D live motion graphics demo" width="300" />
+  </a>
+</p>
+
 ---
 
 ## Quick Start: JSON -> 1080p MP4 in 30 Seconds

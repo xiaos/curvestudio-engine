@@ -1018,7 +1018,10 @@
     emailInput.addEventListener("blur", () => { emailDirty = true; syncEmailAria(true); });
     emailInput.addEventListener("input", () => { if (emailDirty) syncEmailAria(false); });
 
-    form.addEventListener("submit", (e) => {
+    const WAITLIST_API = "https://curvestudio-waitlist.csz.workers.dev/api/waitlist";
+    const submitBtn = form.querySelector('button[type="submit"]');
+
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
       emailDirty = true;
       if (!emailInput.checkValidity()) {
@@ -1031,20 +1034,45 @@
       }
       syncEmailAria(false);
       const email = emailInput.value.trim();
-      const handle = document.getElementById("handle").value.trim() || "(none)";
+      const handle = document.getElementById("handle").value.trim();
       const usecase = document.getElementById("usecase").value;
-      const issueTitle = encodeURIComponent(`[Beta Access] ${handle !== "(none)" ? handle : email} — ${usecase}`);
-      const issueBody = encodeURIComponent(
-        `Hi Jerry! I'd like early access to CurveStudio Cloud:\n\n- **Email**: ${email}\n- **X / GitHub**: ${handle}\n- **Primary use case**: ${usecase}\n`
-      );
-      const issueUrl = `https://github.com/xiaos/curvestudio-engine/issues/new?title=${issueTitle}&body=${issueBody}`;
       const feedback = document.getElementById("submitFeedback");
-      feedback.style.display = "block";
-      feedback.innerHTML =
-        `You're almost in! Click to submit your beta request directly on GitHub: ` +
-        `<a href="${issueUrl}" target="_blank" rel="noopener noreferrer">Open pre-filled Beta Request →</a> ` +
-        `or DM <a href="https://x.com/jerry_230925" target="_blank" rel="noopener noreferrer">@jerry_230925</a> on X.`;
-      window.open(issueUrl, "_blank", "noopener,noreferrer");
+      const origLabel = submitBtn.textContent;
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Joining...";
+
+      try {
+        const res = await fetch(WAITLIST_API, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, handle, usecase, source: "github_pages" }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || "Could not join waitlist.");
+        }
+        feedback.style.display = "block";
+        feedback.style.borderColor = "rgba(16, 185, 129, 0.55)";
+        feedback.style.background = "rgba(16, 185, 129, 0.12)";
+        feedback.style.color = "#a7f3d0";
+        feedback.innerHTML = data.alreadyRegistered
+          ? `You're already on the private beta list (#${data.position}). Follow <a href="https://x.com/jerry_230925" target="_blank" rel="noopener noreferrer">@jerry_230925</a> for build updates.`
+          : `You're in — saved privately as #${data.position} on the beta list. Jerry will email you when hosted cloud rendering opens!`;
+        if (!data.alreadyRegistered) {
+          emailInput.value = "";
+          document.getElementById("handle").value = "";
+          emailDirty = false;
+        }
+      } catch (err) {
+        feedback.style.display = "block";
+        feedback.style.borderColor = "rgba(244, 63, 94, 0.5)";
+        feedback.style.background = "rgba(244, 63, 94, 0.12)";
+        feedback.style.color = "#fecdd3";
+        feedback.textContent = "Could not reach waitlist server right now (" + err.message + "). Please retry or DM @jerry_230925 on X.";
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = origLabel;
+      }
     });
 
     loadPreset("grid");
