@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>CurveStudio Headless 30fps Renderer</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 1080px; height: 1920px; overflow: hidden; background: #040711; }
+    canvas { display: block; width: 1080px; height: 1920px; }
+  </style>
+</head>
+<body>
+  <canvas id="stage" width="1080" height="1920"></canvas>
+  <script src="./scene_engine.js"></script>
+  <script>
+    const canvas = document.getElementById("stage");
+    const ctx = canvas.getContext("2d");
+    let PROJECT = null;
+    const PLATES = {};
+
+    window.loadProject = (proj) => {
+      PROJECT = proj;
+      return true;
+    };
+
+    window.preloadPlates = async (map) => {
+      const promises = Object.entries(map || {}).map(([k, src]) => new Promise((resolve) => {
+        if (!src) { PLATES[k] = null; return resolve(); }
+        const img = new Image();
+        img.onload = () => { PLATES[k] = img; resolve(); };
+        img.onerror = () => { PLATES[k] = null; resolve(); };
+        img.src = src;
+      }));
+      await Promise.all(promises);
+      return true;
+    };
+
+    window.renderAt = (t) => {
+      window.CurveEngine.renderFrame(ctx, PROJECT, t, PLATES);
+    };
+
+    window.renderCoverNow = () => {
+      window.CurveEngine.renderCover(ctx, PROJECT, PLATES);
+    };
+  </script>
+</body>
+</html>
